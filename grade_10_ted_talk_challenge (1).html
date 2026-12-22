@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 10 TED-Talk Challenge | Student Hub & Teacher Grading Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            ted: {
+              red: '#E62B1E',
+              dark: '#B91C1C',
+              slate: '#0F172A',
+              charcoal: '#1E293B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F8FAFC; color: #0F172A; }
+
+    /* Smooth tab panel fade-in */
+    .tab-panel { animation: fadeIn 0.28s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hide number input spinners for cleaner grading table */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* Print styling for clean teacher grading reports */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      header, .no-print, #student-portal, #toast-container, #modal-overlay { display: none !important; }
+      #teacher-portal { display: block !important; padding: 0 !important; margin: 0 !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #CBD5E1 !important; }
+      .print-only { display: block !important; }
+      table { font-size: 11px !important; width: 100% !important; }
+      input, textarea, select {
+        border: none !important;
+        background: transparent !important;
+        padding: 2px !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+      }
+      th, td { border-bottom: 1px solid #E2E8F0 !important; padding: 6px 4px !important; }
+      .print-hide-col { display: none !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row items-center justify-between py-3 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ted-red flex items-center justify-center shadow-md shadow-red-900/40 shrink-0">
+            <span class="text-white font-black text-lg tracking-tighter">G10</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-white font-extrabold text-lg tracking-tight leading-none">
+                <span class="text-ted-red">TED</span>-Talk Challenge
+              </span>
+              <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700">
+                Grade 10
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">4–5 Minute Presentation &amp; Assessment Hub</p>
+          </div>
+        </div>
+
+        <!-- Portal Tabs -->
+        <nav class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-slate-700 w-full sm:w-auto">
+          <button id="tab-btn-student" onclick="switchPortal('student')"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-ted-red text-white shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Student Hub
+          </button>
+          <button id="tab-btn-teacher" onclick="switchPortal('teacher')"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Teacher Grading Portal
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1">
+
+    <!-- ========================================================== -->
+    <!--                     1. STUDENT HUB                         -->
+    <!-- ========================================================== -->
+    <section id="student-portal" class="tab-panel">
+
+      <!-- Hero Banner -->
+      <div class="bg-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20 pointer-events-none"
+             style="background: radial-gradient(circle at 80% 20%, #E62B1E 0%, transparent 45%), radial-gradient(circle at 15% 85%, #334155 0%, transparent 40%);"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 relative z-10">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 bg-red-500/15 border border-red-500/30 text-red-300 text-xs font-semibold px-3 py-1 rounded-full mb-4">
+              <span class="w-2 h-2 rounded-full bg-ted-red animate-pulse"></span>
+              Ideas Worth Sharing &bull; Spoken Presentation
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+              Grade 10 <span class="text-ted-red">TED-Talk</span> Challenge
+            </h1>
+            <p class="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+              Choose a thought-provoking topic, build a clean visual deck, and deliver an unforgettable talk.
+              No reading off slides—just your voice, your evidence, and one big idea.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <span class="inline-flex items-center gap-2 bg-slate-800/90 border border-slate-700 text-white text-sm font-medium px-4 py-2 rounded-xl">
+                <svg class="w-4 h-4 text-ted-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Duration: 4–5 Minutes
+              </span>
+              <span class="inline-flex items-center gap-2 bg-slate-800/90 border border-slate-700 text-white text-sm font-medium px-4 py-2 rounded-xl">
+                <svg class="w-4 h-4 text-ted-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/>
+                </svg>
+                Visual Deck + Spoken Talk
+              </span>
+              <span class="inline-flex items-center gap-2 bg-slate-800/90 border border-slate-700 text-white text-sm font-medium px-4 py-2 rounded-xl">
+                <svg class="w-4 h-4 text-ted-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                </svg>
+                100 Total Marks
+              </span>
+            </div>
+          </div>
+
+          <!-- Quick Jump Links -->
+          <div class="mt-8 pt-6 border-t border-slate-800 flex flex-wrap gap-2 text-xs sm:text-sm">
+            <span class="text-slate-400 mr-1 self-center">Jump to:</span>
+            <a href="#topics-section" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">10 Topics</a>
+            <a href="#guidelines-section" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Guidelines</a>
+            <a href="#timer-section" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Practice Timer</a>
+            <a href="#rubric-section" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Marking Rubric</a>
+            <a href="#demo-section" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Demo Deck</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <!-- 1A. 10 CURATED TOPICS -->
+        <section id="topics-section">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ted-red">Step 1 &bull; Choose Your Idea</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">10 Curated Presentation Topics</h2>
+              <p class="text-slate-600 mt-1">Click <strong class="text-slate-800">"Pick This Topic"</strong> on any card to highlight it and reveal a 3-step outline starter.</p>
+            </div>
+            <div id="selected-topic-pill" class="hidden inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded-xl text-sm font-semibold">
+              <span class="w-2 h-2 rounded-full bg-ted-red"></span>
+              <span id="selected-topic-label">None selected</span>
+            </div>
+          </div>
+
+          <!-- Selected Topic Outline Starter Banner -->
+          <div id="topic-outline-banner" class="hidden mb-6 bg-white border-2 border-ted-red rounded-2xl p-6 shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ted-red mb-1">
+                  Your Selected Topic Starter
+                </div>
+                <h3 id="outline-topic-title" class="text-xl font-extrabold text-slate-900"></h3>
+                <p id="outline-topic-hook" class="text-sm text-slate-600 mt-1"></p>
+              </div>
+              <button onclick="clearSelectedTopic()" class="text-xs font-semibold text-slate-500 hover:text-red-600 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 transition self-start shrink-0">
+                Clear Selection
+              </button>
+            </div>
+            <div id="outline-steps-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Topics Grid -->
+          <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- 1B. STUDENT GUIDELINES -->
+        <section id="guidelines-section">
+          <div class="mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-ted-red">Step 2 &bull; Plan &amp; Polish</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Student Guidelines</h2>
+            <p class="text-slate-600 mt-1">Follow these four pillars to turn a good school presentation into a true TED-style talk.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Structure -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-red-50 text-ted-red flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">1. Talk Structure</h3>
+              <p class="text-sm text-slate-600 mt-1 mb-4">Guide your audience through a clear, memorable arc:</p>
+              <ol class="space-y-2.5 text-sm text-slate-700">
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                  <span><strong>The Hook (0:00–0:45):</strong> Open with a surprising stat, a bold question, or a short personal story.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                  <span><strong>Story &amp; Evidence (0:45–2:30):</strong> Present 2–3 strong facts, real-world examples, or studies.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                  <span><strong>Core Argument (2:30–4:00):</strong> Address the counter-argument and prove why your idea matters.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-ted-red text-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                  <span><strong>Call to Action (4:00–4:45):</strong> Leave the audience with one clear takeaway or challenge.</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Timing Rules -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">2. Timing Rules (4:00–5:00 Min)</h3>
+              <p class="text-sm text-slate-600 mt-1 mb-4">Respect the clock—great speakers edit ruthlessly.</p>
+              <ul class="space-y-2.5 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                  <span><strong>Target Window:</strong> Between <strong>4 minutes 00 seconds</strong> and <strong>5 minutes 00 seconds</strong>.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500 mt-1.5 shrink-0"></span>
+                  <span><strong>4:00 Warning Card:</strong> You have entered the final minute—begin wrapping up your core point.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-red-500 mt-1.5 shrink-0"></span>
+                  <span><strong>4:30 Final Signal:</strong> Transition directly into your closing Call to Action.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-slate-800 mt-1.5 shrink-0"></span>
+                  <span><strong>Penalty:</strong> Finishing under 3:30 or over 5:30 reduces your Timing score.</span>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Slide Design -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">3. Slide Design Tips</h3>
+              <p class="text-sm text-slate-600 mt-1 mb-4">Your slides are a billboard, <em>not</em> a document.</p>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc list-inside">
+                <li><strong>Visuals over walls of text:</strong> Use one powerful image, icon, or chart per slide.</li>
+                <li><strong>The 6&times;6 Rule:</strong> Max 6 bullets per slide, max 6 words per bullet (fewer is even better!).</li>
+                <li><strong>Readable fonts:</strong> Minimum 28pt for body text, high contrast against the background.</li>
+                <li><strong>Recommended length:</strong> 5 to 8 clean, purposeful slides for a 4–5 minute talk.</li>
+              </ul>
+            </div>
+
+            <!-- Delivery Tips -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition">
+              <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900">4. Delivery &amp; Stage Presence</h3>
+              <p class="text-sm text-slate-600 mt-1 mb-4">How you say it matters as much as what you say.</p>
+              <ul class="space-y-2 text-sm text-slate-700 list-disc list-inside">
+                <li><strong>Never read off your slides:</strong> Keep brief cue cards if needed, not full scripts.</li>
+                <li><strong>Eye contact:</strong> Scan the room—connect with left, center, and right sections.</li>
+                <li><strong>Vocal variety:</strong> Slow down for big points, use deliberate pauses, vary your volume.</li>
+                <li><strong>Confident posture:</strong> Stand tall, keep hands open, avoid fidgeting or pacing nervously.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1C. BUILT-IN 4-5 MINUTE PRACTICE TIMER -->
+        <section id="timer-section">
+          <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-10 shadow-xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-72 h-72 bg-ted-red/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+              <div class="max-w-md text-center lg:text-left">
+                <span class="text-xs font-bold uppercase tracking-wider text-ted-red">Step 3 &bull; Rehearse</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Practice Talk Timer</h2>
+                <p class="text-slate-300 text-sm mt-2">
+                  Run through your talk out loud and watch the color phases:
+                </p>
+                <div class="mt-4 flex flex-wrap justify-center lg:justify-start gap-2 text-xs font-semibold">
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0:00–3:59 Green</span>
+                  <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">4:00–4:29 Amber</span>
+                  <span class="px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/30">4:30+ Red</span>
+                </div>
+              </div>
+
+              <!-- Timer Display & Controls -->
+              <div class="flex flex-col items-center w-full max-w-md">
+                <div id="timer-status-badge" class="mb-3 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+                  Ready to Rehearse
+                </div>
+                <div id="timer-display" class="text-6xl sm:text-7xl font-black tabular-nums tracking-tight text-emerald-400 transition-colors duration-300">
+                  00:00
+                </div>
+                <!-- Progress Bar toward 5:00 -->
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-5 border border-slate-700">
+                  <div id="timer-progress" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <div class="w-full flex justify-between text-[11px] text-slate-400 mt-1.5 font-medium tabular-nums">
+                  <span>0:00</span>
+                  <span class="text-amber-400">4:00</span>
+                  <span class="text-red-400">4:30</span>
+                  <span>5:00 Max</span>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex items-center gap-3 mt-6">
+                  <button id="timer-start-btn" onclick="toggleTimer()"
+                    class="px-6 py-3 rounded-xl bg-ted-red hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-900/40 transition flex items-center gap-2">
+                    <svg id="timer-play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span id="timer-start-text">Start</span>
+                  </button>
+                  <button onclick="resetTimer()"
+                    class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm transition">
+                    Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1D. MARKING CRITERIA (RUBRIC) -->
+        <section id="rubric-section">
+          <div class="mb-6">
+            <span class="text-xs font-bold uppercase tracking-wider text-ted-red">Step 4 &bull; Know How You're Graded</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Marking Criteria (100 Marks Total)</h2>
+            <p class="text-slate-600 mt-1">Every talk is graded transparently across these five categories.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[820px]">
+                <thead>
+                  <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                    <th class="p-4 w-48">Category</th>
+                    <th class="p-4">Exemplary</th>
+                    <th class="p-4">Proficient</th>
+                    <th class="p-4">Developing</th>
+                    <th class="p-4">Needs Improvement</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-sm">
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">
+                      Content &amp; Research
+                      <div class="text-xs font-semibold text-ted-red mt-0.5">25 Marks</div>
+                    </td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-emerald-700">22–25:</span> Compelling, original insight backed by credible facts &amp; strong counter-arguments.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-blue-700">18–21:</span> Clear argument with solid examples and accurate supporting research.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-amber-700">13–17:</span> Basic idea with limited evidence; some claims feel vague or unsupported.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-red-700">0–12:</span> Unclear message, off-topic, or lacks credible research.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">
+                      Organization &amp; Flow
+                      <div class="text-xs font-semibold text-ted-red mt-0.5">20 Marks</div>
+                    </td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-emerald-700">18–20:</span> Gripping hook, seamless transitions, and an unforgettable call to action.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-blue-700">14–17:</span> Logical structure with a clear beginning, middle, and conclusion.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-amber-700">10–13:</span> Ideas jump around occasionally; weak hook or abrupt ending.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-red-700">0–9:</span> Disorganized and difficult for the audience to follow.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">
+                      Delivery &amp; Presence
+                      <div class="text-xs font-semibold text-ted-red mt-0.5">25 Marks</div>
+                    </td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-emerald-700">22–25:</span> Commanding eye contact, expressive voice, confident posture, zero reading.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-blue-700">18–21:</span> Clear voice, good eye contact, mostly natural with minimal cue card glances.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-amber-700">13–17:</span> Somewhat monotone or rushed; reads frequently from notes or slides.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-red-700">0–12:</span> Hard to hear, little eye contact, reads verbatim from slides/script.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">
+                      Visual Presentation
+                      <div class="text-xs font-semibold text-ted-red mt-0.5">15 Marks</div>
+                    </td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-emerald-700">14–15:</span> Stunning, minimal slides that amplify the story with crisp visuals.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-blue-700">11–13:</span> Clean, readable slides that support key points well.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-amber-700">8–10:</span> Too much text on slides or inconsistent fonts/layout.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-red-700">0–7:</span> Cluttered walls of text, unreadable, or missing visual deck.</td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-900">
+                      Timing &amp; Q&amp;A Readiness
+                      <div class="text-xs font-semibold text-ted-red mt-0.5">15 Marks</div>
+                    </td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-emerald-700">14–15:</span> Hits 4:00–5:00 exactly; answers follow-up questions thoughtfully.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-blue-700">11–13:</span> Within 15 seconds of target; handles questions well.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-amber-700">8–10:</span> 30 seconds under/over time; brief or unsure in Q&amp;A.</td>
+                    <td class="p-4 text-slate-700"><span class="font-semibold text-red-700">0–7:</span> Significantly under 3:30 or over 5:30; unprepared for questions.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1E. INTERACTIVE DEMO PRESENTATION VIEWER -->
+        <section id="demo-section">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ted-red">Step 5 &bull; See It In Action</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Interactive Demo Presentation</h2>
+              <p class="text-slate-600 mt-1">Sample topic: <strong class="text-slate-800">"Ban Social Media for Under 16"</strong>. Notice how <em>little</em> text is on each slide compared to the speaker notes below!</p>
+            </div>
+            <span id="demo-slide-counter" class="text-sm font-bold text-slate-700 bg-white border border-slate-200 px-3.5 py-1.5 rounded-xl shadow-sm self-start">
+              Slide 1 of 5
+            </span>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+            <!-- Slide Canvas (16:9 feel) -->
+            <div id="demo-slide-stage" class="min-h-[320px] sm:min-h-[380px] flex flex-col items-center justify-center p-8 sm:p-14 text-center transition-all duration-300 relative">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Carousel Controls -->
+            <div class="bg-slate-50 border-t border-slate-200 px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+              <button onclick="prevDemoSlide()"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 font-semibold text-sm transition shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                Prev
+              </button>
+
+              <!-- Indicator Dots -->
+              <div id="demo-dots" class="flex items-center gap-2">
+                <!-- Populated by JS -->
+              </div>
+
+              <button onclick="nextDemoSlide()"
+                class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-ted-red text-white font-semibold text-sm transition shadow-sm">
+                Next
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+
+            <!-- Expandable Speaker Notes -->
+            <div class="border-t border-slate-200">
+              <button onclick="toggleSpeakerNotes()"
+                class="w-full px-6 py-3.5 flex items-center justify-between bg-amber-50/60 hover:bg-amber-50 transition text-left">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                  <span class="text-sm font-bold text-slate-800">Speaker Notes (What You Actually Say)</span>
+                </div>
+                <span id="notes-toggle-label" class="text-xs font-semibold text-amber-700">Hide Notes ▲</span>
+              </button>
+              <div id="demo-speaker-notes" class="px-6 py-5 bg-white text-sm text-slate-700 leading-relaxed border-t border-amber-100">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!--                 2. TEACHER GRADING PORTAL                  -->
+    <!-- ========================================================== -->
+    <section id="teacher-portal" class="tab-panel hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- Print-Only Header -->
+        <div class="print-only border-b-2 border-slate-900 pb-4 mb-6">
+          <h1 class="text-2xl font-black text-slate-900">Grade 10 TED-Talk Challenge — Official Grading Report</h1>
+          <p class="text-sm text-slate-600 mt-1" id="print-date-stamp"></p>
+        </div>
+
+        <!-- Portal Header & JSON Actions -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-ted-red">Assessment Workspace</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Teacher Grading Portal</h2>
+            <p class="text-sm text-slate-600 mt-0.5">Grades auto-save locally and calculate totals, letter grades, and rankings in real time.</p>
+          </div>
+
+          <!-- File / Data Controls -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportJSON()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ted-red hover:bg-red-700 text-white text-sm font-bold shadow-sm transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Save as .json
+            </button>
+
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              Load .json
+              <input type="file" id="json-file-input" accept=".json,application/json" onchange="importJSON(event)" class="hidden" />
+            </label>
+
+            <button onclick="printReport()"
+              class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-sm font-semibold transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              Print Report
+            </button>
+
+            <button onclick="loadSampleData()"
+              class="px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-sm font-semibold transition">
+              Load Sample Data
+            </button>
+
+            <button onclick="confirmClearAll()"
+              class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-600 hover:text-red-700 text-sm font-semibold transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Dashboard Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Students</div>
+            <div id="stat-total-students" class="text-3xl font-black text-slate-900 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-1">Enrolled in roster</div>
+          </div>
+          <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Class Average</div>
+            <div id="stat-class-avg" class="text-3xl font-black text-ted-red mt-1">0.0</div>
+            <div class="text-xs text-slate-500 mt-1">Out of 100 marks</div>
+          </div>
+          <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Highest Score</div>
+            <div id="stat-highest-score" class="text-3xl font-black text-emerald-600 mt-1">—</div>
+            <div id="stat-highest-name" class="text-xs text-slate-500 mt-1 truncate">No graded talks yet</div>
+          </div>
+          <div class="print-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Completed Grades</div>
+            <div id="stat-completed" class="text-3xl font-black text-blue-600 mt-1">0 / 0</div>
+            <div class="text-xs text-slate-500 mt-1">Students scored (&gt; 0)</div>
+          </div>
+        </div>
+
+        <!-- Add Student Form -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm no-print">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-red-50 text-ted-red flex items-center justify-center text-sm font-black">+</span>
+            Add Student to Roster
+          </h3>
+          <form onsubmit="addStudent(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+            <div class="md:col-span-4">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Student Name</label>
+              <input id="new-student-name" type="text" required placeholder="e.g., Layla Hassan"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ted-red focus:border-ted-red" />
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Presentation Topic</label>
+              <select id="new-student-topic"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ted-red focus:border-ted-red">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <button type="submit"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-ted-red text-white font-bold text-sm transition shadow-sm">
+                Add Student
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Search & Sort Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div class="relative w-full sm:w-80">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input id="search-input" type="text" oninput="renderTeacherTable()" placeholder="Search student or topic..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-ted-red" />
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500">Sort by:</span>
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl text-xs font-semibold">
+              <button id="sort-rank-btn" onclick="setSortMode('rank')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">
+                Rank (Highest)
+              </button>
+              <button id="sort-name-btn" onclick="setSortMode('name')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                Name (A–Z)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Grading Table -->
+        <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[1120px]">
+              <thead>
+                <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3.5 px-3 text-center w-20">Rank</th>
+                  <th class="py-3.5 px-3 w-44">Student Name</th>
+                  <th class="py-3.5 px-3 w-52">Topic</th>
+                  <th class="py-3.5 px-2 text-center w-20">Content<br><span class="text-slate-400 font-medium">(25)</span></th>
+                  <th class="py-3.5 px-2 text-center w-20">Org.<br><span class="text-slate-400 font-medium">(20)</span></th>
+                  <th class="py-3.5 px-2 text-center w-20">Delivery<br><span class="text-slate-400 font-medium">(25)</span></th>
+                  <th class="py-3.5 px-2 text-center w-20">Visuals<br><span class="text-slate-400 font-medium">(15)</span></th>
+                  <th class="py-3.5 px-2 text-center w-20">Timing<br><span class="text-slate-400 font-medium">(15)</span></th>
+                  <th class="py-3.5 px-3 text-center w-20">Total<br><span class="text-slate-400 font-medium">(100)</span></th>
+                  <th class="py-3.5 px-3 text-center w-16">Grade</th>
+                  <th class="py-3.5 px-3 w-56">Notes / Feedback</th>
+                  <th class="py-3.5 px-3 text-center w-14 print-hide-col">Del</th>
+                </tr>
+              </thead>
+              <tbody id="grading-table-body" class="divide-y divide-slate-200 text-sm">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <!-- Empty State -->
+          <div id="table-empty-state" class="hidden py-14 text-center px-4">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </div>
+            <h4 class="font-bold text-slate-800">No students in the roster yet</h4>
+            <p class="text-sm text-slate-500 mt-1">Add a student above, load a saved <code>.json</code> file, or click <strong>Load Sample Data</strong> to preview rankings.</p>
+          </div>
+        </div>
+
+        <!-- Grading Scale Reference -->
+        <div class="bg-slate-100 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-600">
+          <span class="font-bold text-slate-800">Grading Scale:</span>
+          <span><strong>A+</strong> 95–100</span>
+          <span><strong>A</strong> 90–94</span>
+          <span><strong>A-</strong> 85–89</span>
+          <span><strong>B+</strong> 80–84</span>
+          <span><strong>B</strong> 75–79</span>
+          <span><strong>B-</strong> 70–74</span>
+          <span><strong>C+</strong> 65–69</span>
+          <span><strong>C</strong> 60–64</span>
+          <span><strong>D</strong> 50–59</span>
+          <span><strong>F</strong> &lt; 50</span>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-white border-t border-slate-200 py-5 mt-10 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span><strong class="text-slate-700">Grade 10 TED-Talk Challenge</strong> &bull; Interactive Classroom Suite</span>
+      <span>Works offline in any modern browser &bull; Auto-saves to browser storage + JSON export</span>
+    </div>
+  </footer>
+
+  <!-- ==================== CONFIRMATION MODAL ==================== -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mt-2">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2 mt-6">
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+          Cancel
+        </button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-ted-red hover:bg-red-700 text-white text-sm font-bold transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATIONS ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // ================================================================
+    // DATA: 10 Curated Grade 10 Presentation Topics
+    // ================================================================
+    const TOPICS = [
+      {
+        id: 1,
+        title: "Does Gaming Encourage Violence?",
+        category: "Tech & Psychology",
+        badgeColor: "bg-purple-50 text-purple-700 border-purple-200",
+        hook: "Millions play action games every night—so why do headlines still blame controllers instead of real-world causes?",
+        outline: [
+          "Hook: Ask how many students played a game this week, then compare gaming revenue to movie box offices.",
+          "Evidence: Contrast media panic with psychological studies on stress relief vs. aggressive triggers.",
+          "Takeaway: Focus on healthy screen habits and emotional literacy instead of banning games."
+        ]
+      },
+      {
+        id: 2,
+        title: "Ban Medical Testing on Animals",
+        category: "Ethics & Science",
+        badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        hook: "Over 100 million animals are used in labs each year—yet 90% of drugs that pass animal tests fail in humans.",
+        outline: [
+          "Hook: Share a powerful contrast between animal sentience and lab statistics.",
+          "Evidence: Highlight emerging alternatives like organ-on-a-chip and AI molecular modeling.",
+          "Takeaway: Advocate for faster investment in cruelty-free medical innovation."
+        ]
+      },
+      {
+        id: 3,
+        title: "Do Zoos Do More Harm Than Good?",
+        category: "Nature & Ethics",
+        badgeColor: "bg-teal-50 text-teal-700 border-teal-200",
+        hook: "Do we truly protect wild animals by putting them behind glass—or are we only comforting ourselves?",
+        outline: [
+          "Hook: Paint a picture of a tiger pacing a concrete enclosure vs. roaming miles in the wild.",
+          "Evidence: Weigh conservation breeding programs against stress and captivity data.",
+          "Takeaway: Propose shifting zoos into accredited sanctuaries focused purely on rescue and rehab."
+        ]
+      },
+      {
+        id: 4,
+        title: "War Doesn't Decide Who Wins, Only Who's Left",
+        category: "History & Society",
+        badgeColor: "bg-slate-100 text-slate-800 border-slate-300",
+        hook: "History books draw neat borders for winners and losers—but they rarely measure the human cost left behind.",
+        outline: [
+          "Hook: Open with a haunting historical quote or a single civilian story.",
+          "Evidence: Show long-term economic, cultural, and psychological ripples across generations.",
+          "Takeaway: Emphasize why diplomacy and empathy are the strongest tools a nation has."
+        ]
+      },
+      {
+        id: 5,
+        title: "Should We Look for Another Planet to Live On?",
+        category: "Space & Future",
+        badgeColor: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        hook: "If Earth is a single hard drive holding all human history, shouldn't we build a backup copy?",
+        outline: [
+          "Hook: Imagine humanity as a multi-planet species watching a Martian sunrise.",
+          "Evidence: Discuss asteroid risks, Mars colonization hurdles, and tech spin-offs invented for space.",
+          "Takeaway: Frame exploration as insurance—not an excuse to abandon Earth."
+        ]
+      },
+      {
+        id: 6,
+        title: "Are We Wasting Too Much on Space Exploration?",
+        category: "Economics & Science",
+        badgeColor: "bg-amber-50 text-amber-700 border-amber-200",
+        hook: "Billions are spent chasing dust on Mars while millions on Earth still lack clean drinking water.",
+        outline: [
+          "Hook: Compare the price tag of one rocket launch to solving a local crisis.",
+          "Evidence: Break down government vs. billionaire space spending and opportunity costs.",
+          "Takeaway: Demand we prioritize climate repair and basic needs before deep-space tourism."
+        ]
+      },
+      {
+        id: 7,
+        title: "Love vs. Money: What Truly Drives Us?",
+        category: "Philosophy & Life",
+        badgeColor: "bg-rose-50 text-rose-700 border-rose-200",
+        hook: "Almost every major life choice asks the same quiet question: what makes us richer?",
+        outline: [
+          "Hook: Share a relatable scenario—a dream job far from family vs. a modest life with loved ones.",
+          "Evidence: Cite the Harvard Study of Adult Development on relationships and happiness.",
+          "Takeaway: Show how money buys security, while love and connection build meaning."
+        ]
+      },
+      {
+        id: 8,
+        title: "AI: Our Greatest Tool or Our Destruction?",
+        category: "Technology & Future",
+        badgeColor: "bg-blue-50 text-blue-700 border-blue-200",
+        hook: "We are teaching machines to write, diagnose, and decide—faster than we are teaching ourselves to control them.",
+        outline: [
+          "Hook: Reveal something surprising created by AI in seconds.",
+          "Evidence: Balance breakthroughs (medicine, education) against risks (misinformation, job shifts).",
+          "Takeaway: Argue that human ethics—not algorithms—must stay in the driver's seat."
+        ]
+      },
+      {
+        id: 9,
+        title: "Ban Social Media for Under 16",
+        category: "Digital Wellness",
+        badgeColor: "bg-red-50 text-red-700 border-red-200",
+        hook: "We put age limits on driving and movies—so why are 12-year-olds handed infinite dopamine machines?",
+        outline: [
+          "Hook: Ask how many hours everyone spent scrolling yesterday—and how it made them feel.",
+          "Evidence: Connect rising teen anxiety and sleep loss to algorithmic feeds.",
+          "Takeaway: Explain why delaying accounts until 16 protects real-world childhood."
+        ]
+      },
+      {
+        id: 10,
+        title: "Is Humanity a Self-Destructive Species?",
+        category: "Environment & Society",
+        badgeColor: "bg-orange-50 text-orange-700 border-orange-200",
+        hook: "We are the only species on Earth capable of building a paradise—and the only one threatening its own home.",
+        outline: [
+          "Hook: Contrast our greatest inventions (vaccines, art) with plastic oceans and conflict.",
+          "Evidence: Examine short-term thinking vs. global cooperation milestones (like healing the ozone layer).",
+          "Takeaway: End with hope—self-awareness gives our generation the power to choose better."
+        ]
+      }
+    ];
+
+    // ================================================================
+    // DATA: Demo Presentation Slides ("Ban Social Media for Under 16")
+    // ================================================================
+    const DEMO_SLIDES = [
+      {
+        type: "Title / Hook",
+        bg: "bg-slate-900 text-white",
+        eyebrow: "Slide 1 • The Hook",
+        headline: "We lock the car keys until 16.",
+        subline: "Why don't we lock the algorithm?",
+        visual: "🚗  vs  📱",
+        notes: "Pause for two full seconds after the audience reads the slide. Look left, center, then right. Say: 'Nobody thinks a 12-year-old should drive on a highway. Yet every single day, we hand 12-year-olds a supercomputer engineered by thousands of adults to keep them staring at a screen for hours.'"
+      },
+      {
+        type: "The Stat",
+        bg: "bg-ted-red text-white",
+        eyebrow: "Slide 2 • The Stat",
+        headline: "4.8 HOURS",
+        subline: "Average daily time teens spend on social media.",
+        visual: "≈ 73 full days every year",
+        notes: "Say: 'Let that number sink in. Nearly five hours every single day. By the time a student turns 16, that adds up to years of sleep lost, hobbies skipped, and real conversations never had.'"
+      },
+      {
+        type: "The Real Impact",
+        bg: "bg-white text-slate-900",
+        eyebrow: "Slide 3 • The Real Impact",
+        headline: "Likes replace belonging.",
+        subline: "3 effects hitting teen brains hardest:",
+        visual: "😴 Sleep Loss   •   📉 Focus Drop   •   😟 Comparison Anxiety",
+        notes: "Explain ONE brief personal or school-life example here—not three paragraphs! Say: 'When our brains are still developing, a heart icon feels like real social acceptance—and a silent phone feels like rejection.'"
+      },
+      {
+        type: "The Counter-Argument",
+        bg: "bg-slate-100 text-slate-900",
+        eyebrow: "Slide 4 • The Counter-Argument",
+        headline: "\"But my friends are all on it!\"",
+        subline: "Group chats ≠ Infinite recommendation feeds.",
+        visual: "Keep messaging. Pause the endless scroll.",
+        notes: "Acknowledge the opposition fairly so your argument feels mature. Say: 'Connection is healthy—texting your friends or calling your cousin is great. The problem isn't talking to people. The problem is algorithms built to reward outrage and insecurity.'"
+      },
+      {
+        type: "The Call to Action",
+        bg: "bg-slate-900 text-white",
+        eyebrow: "Slide 5 • Call to Action",
+        headline: "Give childhood back.",
+        subline: "Try one week with a 9 PM phone curfew.",
+        visual: "Look up. Live louder.",
+        notes: "Slow down for your final sentence. Smile, make steady eye contact, and finish cleanly: 'We don't have to wait for a government ban. Start tonight. Leave your phone outside your bedroom at 9 PM for seven days—and see what comes back.'"
+      }
+    ];
+
+    // ================================================================
+    // STATE
+    // ================================================================
+    const STORAGE_KEY = "grade10_tedtalk_grades_v1";
+    let students = [];
+    let sortMode = "rank"; // 'rank' | 'name'
+    let selectedTopicId = null;
+    let demoSlideIndex = 0;
+    let speakerNotesOpen = true;
+
+    // Timer state
+    let timerSeconds = 0;
+    let timerInterval = null;
+
+    // ================================================================
+    // INITIALIZATION
+    // ================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderTopicsGrid();
+      populateTopicDropdown();
+      renderDemoSlide();
+      loadFromLocalStorage();
+      renderTeacherTable();
+      document.getElementById("print-date-stamp").textContent =
+        "Generated on " + new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    });
+
+    // ================================================================
+    // PORTAL SWITCHING
+    // ================================================================
+    function switchPortal(portal) {
+      const studentEl = document.getElementById("student-portal");
+      const teacherEl = document.getElementById("teacher-portal");
+      const btnStudent = document.getElementById("tab-btn-student");
+      const btnTeacher = document.getElementById("tab-btn-teacher");
+
+      if (portal === "student") {
+        studentEl.classList.remove("hidden");
+        teacherEl.classList.add("hidden");
+        btnStudent.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-ted-red text-white shadow";
+        btnTeacher.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white";
+      } else {
+        teacherEl.classList.remove("hidden");
+        studentEl.classList.add("hidden");
+        btnTeacher.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 bg-ted-red text-white shadow";
+        btnStudent.className = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 text-slate-300 hover:text-white";
+        renderTeacherTable();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ================================================================
+    // STUDENT HUB: TOPICS
+    // ================================================================
+    function renderTopicsGrid() {
+      const grid = document.getElementById("topics-grid");
+      grid.innerHTML = TOPICS.map(t => {
+        const isSelected = selectedTopicId === t.id;
+        return `
+          <article class="bg-white rounded-2xl border-2 ${isSelected ? 'border-ted-red ring-2 ring-red-100 shadow-md' : 'border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md'} p-5 flex flex-col justify-between transition-all duration-200">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${t.badgeColor}">${t.category}</span>
+                <span class="text-xs font-extrabold text-slate-300">#${String(t.id).padStart(2, '0')}</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${t.title}</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                <span class="font-semibold text-slate-800">Hook idea:</span> ${t.hook}
+              </p>
+            </div>
+            <button onclick="pickTopic(${t.id})"
+              class="mt-5 w-full py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 ${
+                isSelected
+                  ? 'bg-ted-red text-white shadow'
+                  : 'bg-slate-900 hover:bg-ted-red text-white'
+              }">
+              ${isSelected
+                ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Topic Selected'
+                : 'Pick This Topic'}
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function pickTopic(id) {
+      selectedTopicId = id;
+      const topic = TOPICS.find(t => t.id === id);
+      if (!topic) return;
+
+      renderTopicsGrid();
+
+      // Update pill & outline banner
+      document.getElementById("selected-topic-pill").classList.remove("hidden");
+      document.getElementById("selected-topic-label").textContent = topic.title;
+
+      const banner = document.getElementById("topic-outline-banner");
+      banner.classList.remove("hidden");
+      document.getElementById("outline-topic-title").textContent = topic.title;
+      document.getElementById("outline-topic-hook").textContent = "Opening Hook: " + topic.hook;
+
+      const labels = ["1. Opening (0:00–0:45)", "2. Body & Evidence (0:45–3:30)", "3. Closing Takeaway (3:30–4:45)"];
+      document.getElementById("outline-steps-grid").innerHTML = topic.outline.map((step, i) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-ted-red mb-1">${labels[i]}</div>
+          <p class="text-sm text-slate-700 leading-relaxed">${step}</p>
+        </div>
+      `).join("");
+
+      banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(`Topic selected: "${topic.title}"`, "success");
+    }
+
+    function clearSelectedTopic() {
+      selectedTopicId = null;
+      document.getElementById("selected-topic-pill").classList.add("hidden");
+      document.getElementById("topic-outline-banner").classList.add("hidden");
+      renderTopicsGrid();
+    }
+
+    function populateTopicDropdown() {
+      const select = document.getElementById("new-student-topic");
+      select.innerHTML = TOPICS.map(t => `<option value="${escapeHtml(t.title)}">${t.id}. ${t.title}</option>`).join("");
+    }
+
+    // ================================================================
+    // STUDENT HUB: PRACTICE TIMER (4–5 MIN)
+    // ================================================================
+    function formatTime(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById("timer-display");
+      const badge = document.getElementById("timer-status-badge");
+      const progress = document.getElementById("timer-progress");
+
+      display.textContent = formatTime(timerSeconds);
+      const pct = Math.min((timerSeconds / 300) * 100, 100);
+      progress.style.width = pct + "%";
+
+      if (timerSeconds < 240) {
+        // Under 4:00 -> Green
+        display.className = "text-6xl sm:text-7xl font-black tabular-nums tracking-tight text-emerald-400 transition-colors duration-300";
+        progress.className = "h-full bg-emerald-500 transition-all duration-300";
+        badge.className = "mb-3 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+        badge.textContent = timerInterval ? "Speaking — Green Zone" : "Ready to Rehearse";
+      } else if (timerSeconds < 270) {
+        // 4:00 - 4:29 -> Amber
+        display.className = "text-6xl sm:text-7xl font-black tabular-nums tracking-tight text-amber-400 transition-colors duration-300";
+        progress.className = "h-full bg-amber-500 transition-all duration-300";
+        badge.className = "mb-3 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30";
+        badge.textContent = "4:00 Warning — Wrap Up Soon";
+      } else if (timerSeconds <= 300) {
+        // 4:30 - 5:00 -> Red
+        display.className = "text-6xl sm:text-7xl font-black tabular-nums tracking-tight text-red-400 transition-colors duration-300";
+        progress.className = "h-full bg-red-500 transition-all duration-300";
+        badge.className = "mb-3 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30";
+        badge.textContent = "Final 30s — Call to Action!";
+      } else {
+        // Overtime > 5:00
+        display.className = "text-6xl sm:text-7xl font-black tabular-nums tracking-tight text-red-500 animate-pulse";
+        progress.className = "h-full bg-red-600 transition-all duration-300";
+        badge.className = "mb-3 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-600 text-white border border-red-400";
+        badge.textContent = "Overtime! Exceeded 5:00";
+      }
+    }
+
+    function toggleTimer() {
+      const btnText = document.getElementById("timer-start-text");
+      const icon = document.getElementById("timer-play-icon");
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btnText.textContent = "Resume";
+        icon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      } else {
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          updateTimerUI();
+        }, 1000);
+        btnText.textContent = "Pause";
+        icon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      }
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = 0;
+      document.getElementById("timer-start-text").textContent = "Start";
+      document.getElementById("timer-play-icon").innerHTML = '<path d="M8 5v14l11-7z"/>';
+      updateTimerUI();
+    }
+
+    // ================================================================
+    // STUDENT HUB: DEMO PRESENTATION VIEWER
+    // ================================================================
+    function renderDemoSlide() {
+      const slide = DEMO_SLIDES[demoSlideIndex];
+      const stage = document.getElementById("demo-slide-stage");
+      stage.className = `min-h-[320px] sm:min-h-[380px] flex flex-col items-center justify-center p-8 sm:p-14 text-center transition-all duration-300 relative ${slide.bg}`;
+
+      stage.innerHTML = `
+        <span class="text-xs font-bold uppercase tracking-widest opacity-70 mb-4">${slide.eyebrow}</span>
+        <h3 class="text-3xl sm:text-5xl font-black tracking-tight max-w-2xl leading-tight">${slide.headline}</h3>
+        <p class="mt-4 text-lg sm:text-xl font-medium opacity-90 max-w-xl">${slide.subline}</p>
+        <div class="mt-8 inline-block px-5 py-2.5 rounded-2xl bg-black/10 backdrop-blur-sm text-sm sm:text-base font-bold tracking-wide">
+          ${slide.visual}
+        </div>
+      `;
+
+      document.getElementById("demo-slide-counter").textContent = `Slide ${demoSlideIndex + 1} of ${DEMO_SLIDES.length}`;
+      document.getElementById("demo-speaker-notes").innerHTML = `
+        <p class="font-semibold text-slate-900 mb-1">${slide.type} — Delivery Tip:</p>
+        <p>${slide.notes}</p>
+      `;
+
+      // Indicator dots
+      document.getElementById("demo-dots").innerHTML = DEMO_SLIDES.map((_, i) => `
+        <button onclick="goToDemoSlide(${i})" aria-label="Slide ${i + 1}"
+          class="h-2.5 rounded-full transition-all duration-200 ${i === demoSlideIndex ? 'w-7 bg-ted-red' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}">
+        </button>
+      `).join("");
+    }
+
+    function nextDemoSlide() {
+      demoSlideIndex = (demoSlideIndex + 1) % DEMO_SLIDES.length;
+      renderDemoSlide();
+    }
+
+    function prevDemoSlide() {
+      demoSlideIndex = (demoSlideIndex - 1 + DEMO_SLIDES.length) % DEMO_SLIDES.length;
+      renderDemoSlide();
+    }
+
+    function goToDemoSlide(idx) {
+      demoSlideIndex = idx;
+      renderDemoSlide();
+    }
+
+    function toggleSpeakerNotes() {
+      speakerNotesOpen = !speakerNotesOpen;
+      const notesEl = document.getElementById("demo-speaker-notes");
+      const label = document.getElementById("notes-toggle-label");
+      if (speakerNotesOpen) {
+        notesEl.classList.remove("hidden");
+        label.textContent = "Hide Notes ▲";
+      } else {
+        notesEl.classList.add("hidden");
+        label.textContent = "Show Notes ▼";
+      }
+    }
+
+    // ================================================================
+    // TEACHER GRADING PORTAL: HELPERS & CALCULATIONS
+    // ================================================================
+    function getTotal(s) {
+      return (Number(s.content) || 0) + (Number(s.organization) || 0) +
+             (Number(s.delivery) || 0) + (Number(s.visuals) || 0) + (Number(s.timing) || 0);
+    }
+
+    function getLetterGrade(score) {
+      if (score >= 95) return { grade: "A+", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+      if (score >= 90) return { grade: "A",  cls: "bg-emerald-100 text-emerald-800 border-emerald-200" };
+      if (score >= 85) return { grade: "A-", cls: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      if (score >= 80) return { grade: "B+", cls: "bg-blue-100 text-blue-800 border-blue-200" };
+      if (score >= 75) return { grade: "B",  cls: "bg-blue-100 text-blue-800 border-blue-200" };
+      if (score >= 70) return { grade: "B-", cls: "bg-blue-50 text-blue-700 border-blue-200" };
+      if (score >= 65) return { grade: "C+", cls: "bg-amber-100 text-amber-800 border-amber-200" };
+      if (score >= 60) return { grade: "C",  cls: "bg-amber-50 text-amber-700 border-amber-200" };
+      if (score >= 50) return { grade: "D",  cls: "bg-orange-100 text-orange-800 border-orange-200" };
+      return { grade: "F", cls: "bg-red-100 text-red-800 border-red-200" };
+    }
+
+    function computeRanks() {
+      // Standard competition ranking (1, 2, 2, 4...) based on total score
+      const sorted = [...students].sort((a, b) => getTotal(b) - getTotal(a));
+      const rankMap = {};
+      sorted.forEach((s, idx) => {
+        const total = getTotal(s);
+        if (total === 0) {
+          rankMap[s.id] = null;
+        } else if (idx > 0 && getTotal(sorted[idx - 1]) === total) {
+          rankMap[s.id] = rankMap[sorted[idx - 1].id];
+        } else {
+          rankMap[s.id] = idx + 1;
+        }
+      });
+      return rankMap;
+    }
+
+    function getRankBadge(rank) {
+      if (!rank) return `<span class="text-xs font-semibold text-slate-400">—</span>`;
+      if (rank === 1) return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300">🥇 1st</span>`;
+      if (rank === 2) return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-slate-200 text-slate-800 border border-slate-300">🥈 2nd</span>`;
+      if (rank === 3) return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-800 border border-orange-300">🥉 3rd</span>`;
+      return `<span class="text-xs font-bold text-slate-600">#${rank}</span>`;
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) students = parsed;
+        }
+      } catch (e) {
+        students = [];
+      }
+    }
+
+    // ================================================================
+    // TEACHER GRADING PORTAL: CRUD & RENDERING
+    // ================================================================
+    function addStudent(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("new-student-name");
+      const topicSelect = document.getElementById("new-student-topic");
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      students.push({
+        id: "stu_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        topic: topicSelect.value,
+        content: 0,
+        organization: 0,
+        delivery: 0,
+        visuals: 0,
+        timing: 0,
+        notes: ""
+      });
+
+      nameInput.value = "";
+      saveToLocalStorage();
+      renderTeacherTable();
+      showToast(`Added "${name}" to the grading roster.`, "success");
+    }
+
+    function updateScore(id, field, maxVal, inputEl) {
+      let val = parseFloat(inputEl.value);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > maxVal) {
+        val = maxVal;
+        inputEl.value = maxVal;
+        showToast(`Maximum score for ${field} is ${maxVal}.`, "warning");
+      }
+
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      student[field] = val;
+      saveToLocalStorage();
+      updateRowCalculationsOnly(id);
+      updateDashboardStats();
+    }
+
+    function updateNotes(id, value) {
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      student.notes = value;
+      saveToLocalStorage();
+    }
+
+    function updateRowCalculationsOnly(id) {
+      const student = students.find(s => s.id === id);
+      if (!student) return;
+      const total = getTotal(student);
+      const { grade, cls } = getLetterGrade(total);
+
+      const totalCell = document.getElementById(`total-${id}`);
+      const gradeCell = document.getElementById(`grade-${id}`);
+      if (totalCell) totalCell.textContent = total;
+      if (gradeCell) {
+        gradeCell.innerHTML = `<span class="inline-block px-2 py-0.5 rounded-lg text-xs font-extrabold border ${cls}">${total === 0 ? '—' : grade}</span>`;
+      }
+
+      // Refresh all rank badges instantly
+      const rankMap = computeRanks();
+      students.forEach(s => {
+        const rankCell = document.getElementById(`rank-${s.id}`);
+        if (rankCell) rankCell.innerHTML = getRankBadge(rankMap[s.id]);
+      });
+    }
+
+    function deleteStudent(id) {
+      const target = students.find(s => s.id === id);
+      students = students.filter(s => s.id !== id);
+      saveToLocalStorage();
+      renderTeacherTable();
+      if (target) showToast(`Removed "${target.name}".`, "info");
+    }
+
+    function setSortMode(mode) {
+      sortMode = mode;
+      const rankBtn = document.getElementById("sort-rank-btn");
+      const nameBtn = document.getElementById("sort-name-btn");
+      if (mode === "rank") {
+        rankBtn.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        nameBtn.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        nameBtn.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        rankBtn.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+      renderTeacherTable();
+    }
+
+    function updateDashboardStats() {
+      const totalCount = students.length;
+      const graded = students.filter(s => getTotal(s) > 0);
+      const sum = graded.reduce((acc, s) => acc + getTotal(s), 0);
+      const avg = graded.length ? (sum / graded.length).toFixed(1) : "0.0";
+
+      let highest = null;
+      graded.forEach(s => {
+        if (!highest || getTotal(s) > getTotal(highest)) highest = s;
+      });
+
+      document.getElementById("stat-total-students").textContent = totalCount;
+      document.getElementById("stat-class-avg").textContent = avg;
+      document.getElementById("stat-highest-score").textContent = highest ? getTotal(highest) : "—";
+      document.getElementById("stat-highest-name").textContent = highest ? highest.name : "No graded talks yet";
+      document.getElementById("stat-completed").textContent = `${graded.length} / ${totalCount}`;
+    }
+
+    function renderTeacherTable() {
+      const tbody = document.getElementById("grading-table-body");
+      const emptyState = document.getElementById("table-empty-state");
+      const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+
+      const rankMap = computeRanks();
+
+      let list = students.filter(s =>
+        s.name.toLowerCase().includes(query) ||
+        s.topic.toLowerCase().includes(query)
+      );
+
+      if (sortMode === "rank") {
+        list.sort((a, b) => getTotal(b) - getTotal(a) || a.name.localeCompare(b.name));
+      } else {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.remove("hidden");
+      } else {
+        emptyState.classList.add("hidden");
+        tbody.innerHTML = list.map(s => {
+          const total = getTotal(s);
+          const { grade, cls } = getLetterGrade(total);
+          return `
+            <tr class="hover:bg-slate-50/90 transition align-middle">
+              <td id="rank-${s.id}" class="py-3 px-3 text-center whitespace-nowrap">${getRankBadge(rankMap[s.id])}</td>
+              <td class="py-3 px-3 font-bold text-slate-900">${escapeHtml(s.name)}</td>
+              <td class="py-3 px-3 text-xs text-slate-600 leading-snug">${escapeHtml(s.topic)}</td>
+
+              <td class="py-3 px-1.5 text-center">
+                <input type="number" min="0" max="25" value="${s.content}"
+                  oninput="updateScore('${s.id}', 'content', 25, this)"
+                  class="w-14 text-center py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ted-red" />
+              </td>
+              <td class="py-3 px-1.5 text-center">
+                <input type="number" min="0" max="20" value="${s.organization}"
+                  oninput="updateScore('${s.id}', 'organization', 20, this)"
+                  class="w-14 text-center py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ted-red" />
+              </td>
+              <td class="py-3 px-1.5 text-center">
+                <input type="number" min="0" max="25" value="${s.delivery}"
+                  oninput="updateScore('${s.id}', 'delivery', 25, this)"
+                  class="w-14 text-center py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ted-red" />
+              </td>
+              <td class="py-3 px-1.5 text-center">
+                <input type="number" min="0" max="15" value="${s.visuals}"
+                  oninput="updateScore('${s.id}', 'visuals', 15, this)"
+                  class="w-14 text-center py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ted-red" />
+              </td>
+              <td class="py-3 px-1.5 text-center">
+                <input type="number" min="0" max="15" value="${s.timing}"
+                  oninput="updateScore('${s.id}', 'timing', 15, this)"
+                  class="w-14 text-center py-1.5 rounded-lg border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ted-red" />
+              </td>
+
+              <td id="total-${s.id}" class="py-3 px-3 text-center font-black text-base text-slate-900 tabular-nums">${total}</td>
+              <td id="grade-${s.id}" class="py-3 px-3 text-center">
+                <span class="inline-block px-2 py-0.5 rounded-lg text-xs font-extrabold border ${cls}">${total === 0 ? '—' : grade}</span>
+              </td>
+              <td class="py-3 px-3">
+                <input type="text" value="${escapeHtml(s.notes || '')}" placeholder="Strengths / tips..."
+                  oninput="updateNotes('${s.id}', this.value)"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white text-xs focus:outline-none focus:ring-2 focus:ring-ted-red" />
+              </td>
+              <td class="py-3 px-2 text-center print-hide-col">
+                <button onclick="deleteStudent('${s.id}')" title="Delete student"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      updateDashboardStats();
+    }
+
+    // ================================================================
+    // JSON EXPORT / IMPORT / SAMPLE DATA / PRINT
+    // ================================================================
+    function exportJSON() {
+      const payload = {
+        activity: "Grade 10 TED-Talk Challenge",
+        exportedAt: new Date().toISOString(),
+        maxMarks: { content: 25, organization: 20, delivery: 25, visuals: 15, timing: 15, total: 100 },
+        students
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "grade10-tedtalk-grades.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Saved grades to grade10-tedtalk-grades.json", "success");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const importedList = Array.isArray(parsed) ? parsed : parsed.students;
+          if (!Array.isArray(importedList)) {
+            throw new Error("Invalid format");
+          }
+          students = importedList.map((s, idx) => ({
+            id: s.id || `imp_${Date.now()}_${idx}`,
+            name: String(s.name || "Unnamed Student"),
+            topic: String(s.topic || TOPICS[0].title),
+            content: clamp(s.content, 0, 25),
+            organization: clamp(s.organization, 0, 20),
+            delivery: clamp(s.delivery, 0, 25),
+            visuals: clamp(s.visuals, 0, 15),
+            timing: clamp(s.timing, 0, 15),
+            notes: String(s.notes || "")
+          }));
+          saveToLocalStorage();
+          renderTeacherTable();
+          showToast(`Loaded ${students.length} student record(s) from JSON!`, "success");
+        } catch (err) {
+          showToast("Could not read file. Please upload a valid .json export.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleData() {
+      students = [
+        { id: "s1", name: "Amina Al-Mansour", topic: "Ban Social Media for Under 16", content: 24, organization: 19, delivery: 24, visuals: 14, timing: 15, notes: "Powerful hook and effortless pacing." },
+        { id: "s2", name: "Omar Khalid", topic: "AI: Our Greatest Tool or Our Destruction?", content: 23, organization: 18, delivery: 22, visuals: 14, timing: 14, notes: "Great balance of ethics and tech examples." },
+        { id: "s3", name: "Maya Patel", topic: "Ban Medical Testing on Animals", content: 22, organization: 18, delivery: 20, visuals: 13, timing: 13, notes: "Strong research; pause more after key stats." },
+        { id: "s4", name: "Daniel Brooks", topic: "Does Gaming Encourage Violence?", content: 19, organization: 16, delivery: 19, visuals: 12, timing: 12, notes: "Engaging energy; tighten slide text slightly." },
+        { id: "s5", name: "Sara Haddad", topic: "Love vs. Money: What Truly Drives Us?", content: 24, organization: 20, delivery: 23, visuals: 15, timing: 14, notes: "Memorable storytelling and crisp visual deck!" }
+      ];
+      saveToLocalStorage();
+      renderTeacherTable();
+      showToast("Sample class data loaded with live rankings.", "info");
+    }
+
+    function printReport() {
+      window.print();
+    }
+
+    function confirmClearAll() {
+      if (students.length === 0) {
+        showToast("Roster is already empty.", "info");
+        return;
+      }
+      openModal(
+        "Clear All Student Records?",
+        "This will permanently remove all students and marks from the table. Make sure you've saved a .json backup first!",
+        () => {
+          students = [];
+          saveToLocalStorage();
+          renderTeacherTable();
+          closeModal();
+          showToast("All records cleared.", "info");
+        }
+      );
+    }
+
+    // ================================================================
+    // UI UTILITIES (MODAL, TOAST, ESCAPE, CLAMP)
+    // ================================================================
+    function clamp(val, min, max) {
+      const n = Number(val);
+      if (isNaN(n)) return min;
+      return Math.min(Math.max(n, min), max);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-message").textContent = message;
+      const btn = document.getElementById("modal-confirm-btn");
+      btn.onclick = onConfirm;
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById("modal-overlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const styles = {
+        success: "bg-emerald-600 text-white",
+        warning: "bg-amber-500 text-white",
+        error: "bg-red-600 text-white",
+        info: "bg-slate-900 text-white"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-semibold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(6px)";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
